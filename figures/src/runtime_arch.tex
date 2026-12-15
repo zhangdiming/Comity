@@ -1,0 +1,194 @@
+\documentclass[tikz,border=1pt]{standalone}
+\usepackage{times}
+\usepackage{tikz}\usepackage{graphicx}
+\usetikzlibrary{arrows.meta,calc,backgrounds}
+\definecolor{ink}{HTML}{1B1B1A}\definecolor{ink2}{HTML}{52514E}\definecolor{muted}{HTML}{8C8B87}
+\definecolor{paper}{HTML}{F4F3EF}\definecolor{line}{HTML}{B9B7AE}
+\definecolor{svc}{HTML}{2A78D6}\definecolor{nei}{HTML}{EB6834}\definecolor{ctl}{HTML}{1BAF7A}
+\definecolor{dec}{HTML}{6F6D66}\definecolor{miss}{HTML}{C0392B}
+\newcommand{\cfg}[1]{\textsf{#1}}
+\newcommand{\frm}[5]{\begin{scope}
+  \clip[rounded corners=0.3pt] ({#1-#3/2},{#2-0.375*#3}) rectangle ({#1+#3/2},{#2+0.375*#3});
+  \node[inner sep=0] at (#1,#2) {\includegraphics[width=#5mm]{img/#4}};
+\end{scope}
+\draw[ink2, line width=0.35pt, rounded corners=0.3pt] ({#1-#3/2},{#2-0.375*#3}) rectangle ({#1+#3/2},{#2+0.375*#3});}
+\newcommand{\Fa}{cwd12_20210909_NIKOND3300_YL_77.jpg}
+\newcommand{\Fb}{cwd12_20210904_iPhoneSE_YL_108.jpg}
+\newcommand{\Fc}{cwd12_20210812_iPhoneSE_YL_870.jpg}
+\newcommand{\core}[2]{\begin{scope}[shift={(#1,#2)}]
+  \foreach \t in {0.8,2.0,3.2} \draw[muted, line width=0.35pt] (\t,-0.5)--(\t,0) (\t,4)--(\t,4.5) (-0.5,\t)--(0,\t) (4,\t)--(4.5,\t);
+  \draw[ink2, fill=white, line width=0.45pt, rounded corners=0.5pt] (0,0) rectangle (4,4);
+  \fill[dec!35] (0.9,0.9) rectangle (3.1,3.1);
+\end{scope}}
+\newcommand{\dram}[3]{\begin{scope}[shift={(#1,#2)}]
+  \foreach \t in {0.6,1.4,...,4.2} \draw[muted, line width=0.35pt] (\t,-0.5)--(\t,0) (\t,5.6)--(\t,6.1);
+  \fill[ink!88, rounded corners=0.4pt] (0,0) rectangle (4.6,5.6);
+  \foreach \c [count=\i from 0] in {#3} {\pgfmathtruncatemacro{\cx}{mod(\i,3)}\pgfmathtruncatemacro{\cy}{div(\i,3)}
+    \fill[\c] (0.55+\cx*1.25,0.55+\cy*1.25) rectangle ++(1.0,1.0);}
+\end{scope}}
+\newcommand{\slot}[3]{\begin{scope}[shift={(#1,#2)}]
+  \ifnum#3=1
+    \draw[svc!85!black, fill=svc!12, line width=0.45pt, rounded corners=0.6pt] (0,0) rectangle (5,7.6);
+    \draw[svc!70, line width=0.4pt] (2.5,6.1)--(1.3,4.3)--(2.5,2.5)--(3.7,4.3)--cycle (1.3,4.3)--(3.7,4.3);
+    \foreach \p in {(2.5,6.1),(1.3,4.3),(3.7,4.3),(2.5,2.5)} \fill[svc] \p circle (0.48);
+    \fill[svc!45] (0.8,0.7) rectangle (4.2,1.4);
+  \else
+    \draw[muted, dashed, fill=white, line width=0.45pt, rounded corners=0.6pt] (0,0) rectangle (5,7.6);
+  \fi
+\end{scope}}
+\begin{document}
+\footnotesize
+\begin{tikzpicture}[x=1mm, y=1mm, line cap=round, line join=round,
+  T/.style={font=\footnotesize\bfseries, text=ink, inner sep=0.4pt},
+  S/.style={font=\scriptsize, text=ink2, align=center, inner sep=0.4pt},
+  panel/.style={draw=line, fill=white, rounded corners=1.5pt, line width=0.5pt},
+  flow/.style={-{Stealth[length=1.5mm,width=1.2mm]}, line width=0.7pt, draw=ink},
+  fan/.style={line width=0.45pt, draw=ink2},
+  cflow/.style={-{Stealth[length=1.4mm,width=1.1mm]}, line width=0.6pt, draw=ctl!70!black},
+  yflow/.style={-{Stealth[length=1.4mm,width=1.1mm]}, line width=0.6pt, draw=svc},
+  share/.style={{Stealth[length=1.2mm,width=1mm]}-{Stealth[length=1.2mm,width=1mm]}, line width=0.5pt, draw=muted},
+  bus/.style={{Stealth[length=1.3mm,width=1.5mm]}-{Stealth[length=1.3mm,width=1.5mm]}, line width=1.3pt, draw=muted},
+  grp/.style={rounded corners=2pt, line width=0.6pt}]
+\begin{scope}[yshift=1.2mm]
+\def\pb{48.2}\def\pt{63.0}\def\th{60.8}
+\draw[panel] (38,\pb) rectangle (77,\pt);  \node[T] at (57.5,\th) {6 CPU cores};
+\foreach \i in {0,...,5} \core{40.7+\i*5.95}{51.6};
+\draw[panel] (81.4,\pb) rectangle (104.6,\pt); \node[T] at (93,\th) {Unified memory};
+\dram{84.2}{51.9}{svc!70,white!25!ink,nei!80,nei!80,svc!70,svc!70,white!25!ink,nei!80,svc!70}
+\dram{90.7}{51.9}{nei!80,svc!70,svc!70,white!25!ink,nei!80,white!25!ink,svc!70,nei!80,nei!80}
+\dram{97.2}{51.9}{svc!70,nei!80,white!25!ink,svc!70,svc!70,nei!80,white!25!ink,nei!80,svc!70}
+\node[S] at (93,49.7) {8 GB LPDDR5};
+\draw[bus] (77.4,55.1) -- (81.0,55.1); \draw[bus] (105.0,55.1) -- (108.6,55.1);
+\draw[panel] (109,\pb) rectangle (146,\pt); \node[T] at (116.6,\th) {GPU};
+\draw[ink2, fill=white, line width=0.45pt, rounded corners=0.5pt] (111,50.4) rectangle (122.2,58.2);
+\foreach \i in {0,...,3} \foreach \j in {0,1} \fill[dec!35] (111.9+\i*2.6,51.4+\j*3.5) rectangle ++(1.95,2.8);
+\node[S] at (134.5,58.9) {time-sliced};
+\foreach \a/\b/\c in {124.6/127.4/svc,127.4/130.6/nei,130.6/132.4/svc,132.4/136.6/nei,136.6/139.5/svc,139.5/141.6/nei,141.6/144.3/svc}
+  \fill[\c!75] (\a,53.4) rectangle (\b,56.6);
+\foreach \x in {127.4,130.6,132.4,136.6,139.5,141.6} \draw[white, line width=0.5pt] (\x,53.4) -- (\x,56.6);
+\draw[-{Stealth[length=1mm,width=0.9mm]}, muted, line width=0.4pt] (124.6,52.0) -- (144.0,52.0);
+\node[S, anchor=west] at (144.0,52.0) {$t$};
+\draw[panel, draw=nei!70, fill=nei!6] (150,\pb) rectangle (182,\pt); \node[T, text=nei!75!black] at (166,\th) {Co-tenants};
+\draw[muted, line width=0.4pt] (152,55.6) -- (165.4,55.6);
+\foreach \x in {152.6,156.7,160.8,164.9} \fill[nei!85] (\x-0.55,55.6) rectangle (\x+0.55,58.3);
+\node[S, anchor=west] at (166.8,56.8) {periodic};
+\foreach \x/\c in {152/85,154.75/55,157.5/85,160.25/55,163/85} \fill[nei!\c] (\x,50.9) rectangle ++(2.45,2.5);
+\node[S, anchor=west] at (166.8,52.15) {best-effort};
+\draw[share] (149.6,55.8) -- (146.4,55.8);
+\def\ty{45.2}\def\fy{36.2}\def\sy{32.1}
+\foreach \x/\y/\f/\w in {4.9/35.6/\Fa/9.675, 6.4/37.1/\Fb/8.6, 7.9/38.6/\Fc/8.6} {
+  \fill[white] ({\x-4.6},{\y-3.525}) rectangle ({\x+4.6},{\y+3.525}); \frm{\x}{\y}{8.6}{\f}{\w}}
+\node[S, anchor=north] at (6.4,\sy) {JPEG\\frames};
+\draw[flow] (12.8,\fy) -- (18.3,\fy);
+\node[T] at (25.75,\ty) {Queue};
+\draw[ink2, fill=white, line width=0.5pt, rounded corners=2.2mm] (18.5,34.0) rectangle (33.0,38.4);
+\foreach \x/\f/\w in {22.3/\Fa/3.263, 25.75/\Fb/2.9, 29.2/\Fc/2.9} \frm{\x}{\fy}{2.9}{\f}{\w};
+\node[S, align=left, anchor=north west] at (20.8,\sy) {FIFO,\\deadline drop};
+\node[T] at (58,\ty) {Workers $1..k$};
+\node[S] at (58,41.7) {CPU part of $p$: \cfg{cpu}, \cfg{cpus}, \textbf{\cfg{gpur}}, \cfg{gpud}};
+\draw[fan] (33.0,\fy) -- (35.6,\fy);
+\foreach \y/\a/\b in {39.4/43.0/55.0, 37.8/48.5/60.5, 36.2/55.0/67.0} {
+  \draw[fan, draw=muted] (35.6,\fy) -- (40.6,\y); \draw[fan, draw=muted] (76.6,\y) -- (80.6,\fy);
+  \fill[paper!60!line, rounded corners=0.6mm] (40.6,\y-0.62) rectangle (76.6,\y+0.62);
+  \fill[dec, rounded corners=0.45mm] (\a,\y-0.5) rectangle (\b,\y+0.5);}
+\foreach \y in {34.6,33.0} \draw[muted!80, dashed, line width=0.4pt, rounded corners=0.6mm] (40.6,\y-0.62) rectangle (76.6,\y+0.62);
+\node[S, text=ink2, font=\scriptsize\itshape, anchor=west] at (76.9,33.8) {idle};
+\draw[flow] (80.6,\fy) -- (91.5,\fy);
+\frm{88.0}{\fy}{2.9}{\Fb}{2.9}
+\node[T] at (93,\ty) {Gate};
+\node[S] at (93,41.1) {submitter thread\\while yielding (\cfg{gpur})};
+\fill[ink2, rounded corners=0.3pt] (91.3,31.5) rectangle (94.7,32.2);
+\begin{scope}
+  \clip[rounded corners=0.7pt] (92.0,32.2) rectangle (94.0,38.4);
+  \foreach \k/\c in {0/svc,1/white,2/svc,3/white,4/svc,5/white,6/svc} \fill[\c] (92.0,32.2+\k*0.886) rectangle ++(2.0,0.886);
+\end{scope}
+\draw[svc!80!black, line width=0.45pt, rounded corners=0.7pt] (92.0,32.2) rectangle (94.0,38.4);
+\fill[ink2] (93,38.4) circle (0.6);
+\draw[flow] (94.5,\fy) -- (108.6,\fy);
+\node[T] at (124.8,\ty) {Slots $1..d$: GPU part};
+\foreach \i in {0,...,3} \slot{109.2+\i*6.0}{33.0}{1};
+\foreach \i in {4,5} \slot{109.2+\i*6.0}{33.0}{0};
+\node[S, anchor=north] at (126.6,\sy) {copy in, GPU resize (\cfg{gpur}) or\\decode (\cfg{gpud}), TensorRT engine,\\preallocated buffers, CUDA graph};
+\draw[flow] (145.6,\fy) -- (152.3,\fy);
+\node[T] at (158.6,\ty) {Completion};
+\node[inner sep=0] at (158.6,36.9) {\includegraphics[width=8.747mm]{img/\Fc}};
+\draw[ink2, line width=0.35pt] (154.2265,32.9) rectangle (162.9735,40.9);
+\node[S, anchor=north] at (158.6,\sy) {copy out,\\free the slot,\\post-process};
+\draw[flow] (164.6,\fy) -- (172.6,\fy); \node[S, anchor=south] at (168.6,\fy+0.3) {result};
+\draw[share] (73,47.9) -- (73,43.3); \draw[share] (143.2,47.9) -- (143.2,41.8);
+\end{scope}
+\def\mt{21.5}\def\my{15.6}
+\begin{scope}[on background layer]
+  \draw[grp, draw=ctl!70!black, fill=ctl!5] (0.3,0.5) rectangle (86.6,24.4);
+  \draw[grp, draw=svc!80, fill=svc!5] (91.4,0.5) rectangle (181.8,24.4);
+\end{scope}
+\node[T, anchor=south west, text=ctl!55!black] at (1.6,1.3) {Co-tenant-aware controller, every 250 ms};
+\node[T, anchor=south west, text=svc!80!black] at (92.7,1.3) {GPU yielding {\normalfont\scriptsize\color{ink2}(2-s budget loop + saturation-gated 1-s fallback, p99 check)}};
+\node[T] at (11.2,\mt) {Telemetry};
+\node[S, anchor=west] at (1.4,18.0) {$\lambda_t$};
+\draw[svc, line width=0.6pt] plot[smooth, tension=0.6] coordinates {(6.6,17.5) (8.4,18.6) (10.2,17.3) (12.0,18.2) (13.8,17.6) (15.6,18.9) (17.4,17.8) (20.4,18.3)};
+\node[S, anchor=west] at (1.4,15.2) {CPU};
+\draw[nei, line width=0.6pt] (6.6,14.6) -| (9.6,15.9) -| (12.6,14.9) -| (15.6,16.0) -| (18.0,15.3) -- (20.4,15.3);
+\node[S, anchor=west] at (1.4,12.4) {GPU};
+\fill[dec!30] (6.6,11.7) -- (8.6,12.9) -- (10.8,12.2) -- (13.0,13.3) -- (15.2,12.6) -- (17.6,13.1) -- (20.4,12.5) -- (20.4,11.7) -- cycle;
+\draw[dec, line width=0.5pt] (6.6,11.7) -- (8.6,12.9) -- (10.8,12.2) -- (13.0,13.3) -- (15.2,12.6) -- (17.6,13.1) -- (20.4,12.5);
+\node[S] at (11.2,8.4) {arrivals, CPU of\\others, GPU load};
+\draw[cflow, dashed] (19.6,35.0) -- (19.6,19.8);
+\node[T] at (33.6,\mt) {Detect cell};
+\foreach \r/\row in {0/{14,24,9,30,18},1/{26,12,34,20,10},2/{8,20,16,28,22},3/{30,10,24,14,6}}
+  \foreach \v [count=\c from 0] in \row \fill[dec!\v] (27.1+\c*2.7,17.4-\r*1.8) rectangle ++(2.45,1.55);
+\fill[ctl!55] (27.1+3*2.7,17.4-1.8) rectangle ++(2.45,1.55);
+\draw[ctl!65!black, line width=0.8pt] (27.1+3*2.7-0.25,17.4-1.8-0.25) rectangle ++(2.95,2.05);
+\node[S] at (33.6,8.4) {contention, load,\\kind of co-tenant};
+\draw[cflow] (21.4,\my) -- (26.4,\my);
+\draw[cflow] (40.9,\my) -- (45.5,\my);
+\node[T] at (55.2,\mt) {Choose};
+\foreach \y/\lab/\n/\v in {18.2/p/4/3, 15.6/k/5/3, 13.0/d/6/4} {
+  \node[S, anchor=west] at (46.0,\y) {$\lab$};
+  \draw[line, line width=1.1pt] (49.2,\y) -- (61.8,\y);
+  \foreach \q in {1,...,\n} \fill[muted] ({49.2+(\q-1)*12.6/(\n-1)},\y) circle (0.32);
+  \draw[ctl!65!black, fill=ctl!55, line width=0.5pt] ({49.2+(\v-1)*12.6/(\n-1)},\y) circle (0.95);}
+\node[S] at (55.2,8.4) {the cell's considerate\\configuration};
+\draw[cflow] (63.6,20.4) -- (63.6,33.4);
+\node[S, align=right, anchor=east, text=ctl!55!black] at (62.8,27.4) {$a_t=(p,k,d)$, read\\on taking a slot};
+\node[T] at (76.4,\mt) {Correct};
+\draw[ink2, dashed, line width=0.5pt] (68.4,17.6) -- (84.6,17.6); \node[S, anchor=south west] at (68.2,17.7) {SLO};
+\draw[ink, line width=0.55pt] (68.4,12.6) -- (70.4,13.4) -- (72.4,12.8) -- (74.4,13.8) -- (76.4,13.1) -- (78.4,14.6) -- (80.4,16.4) -- (82.0,18.9);
+\fill[miss] (81.25,17.6) circle (0.65);
+\node[S] at (76.4,8.4) {fall back on\\SLO misses};
+\draw[cflow] (64.6,16.6) -- (67.6,16.6);
+\draw[cflow] (67.6,13.4) -- (64.6,13.4);
+\node[T] at (112.6,\mt) {Predict};
+\foreach \r in {97.2,108.7,120.2} {
+  \fill[nei!14] (\r-1.4,12.3) rectangle (\r+3.4,18.3);
+  \fill[nei!85] (\r,12.3) rectangle (\r+2.2,14.3);}
+\draw[-{Stealth[length=1mm,width=0.9mm]}, muted, line width=0.4pt] (94.0,12.3) -- (130.6,12.3);
+\fill[svc] (100.8,15.0) rectangle (104.2,17.0);
+\draw[svc, dashed, fill=white, line width=0.55pt] (104.8,15.0) rectangle (109.8,17.0);
+\node[S, anchor=south] at (107.3,17.1) {$[s,\,s{+}G]$};
+\fill[svc] (112.3,15.0) rectangle (117.3,17.0);
+\draw[-{Stealth[length=1.1mm,width=1mm]}, svc!80!black, line width=0.5pt] (109.9,16.0) to[bend left=0] (112.1,16.0);
+\node[S] at (112.6,8.4) {each request: does $[s,\,s{+}G]$\\meet a guarded window?};
+\draw[yflow] (94.6,19.4) |- (93,25.6) -- (93,32.5);
+\node[T] at (147.2,\mt) {Capacity rule};
+\draw[ink2, fill=white, line width=0.5pt] (139.4,15.4) circle (2.7);
+\foreach \a in {40,0,-40} \draw[muted, line width=0.5pt] (139.4,15.4) ++(\a:3.0) -- ++(\a:0.8);
+\draw[svc!85!black, line width=0.9pt] (139.4,15.4) -- ++(40:2.2);
+\fill[ink2] (139.4,15.4) circle (0.55);
+\node[S, anchor=west, text=svc!80!black] at (143.6,18.2) {\textbf{predictive}};
+\node[S, anchor=west] at (143.6,15.4) {reactive};
+\node[S, anchor=west] at (143.6,12.6) {no yielding};
+\node[S] at (147.2,8.4) {every 250 ms};
+\draw[yflow] (135.9,15.4) -- (131.6,15.4);
+\node[T] at (170.6,\mt) {Announce};
+\draw[nei!80!black, fill=white, line width=0.5pt] (165.4,11.4) -- (165.4,19.4) -- (174.2,19.4) -- (176.0,17.6) -- (176.0,11.4) -- cycle;
+\draw[nei!80!black, fill=nei!15, line width=0.5pt] (174.2,19.4) -- (174.2,17.6) -- (176.0,17.6);
+\draw[line, line width=0.8pt] (167.0,17.8) -- (172.4,17.8) (167.0,16.4) -- (174.0,16.4);
+\draw[muted, line width=0.4pt] (166.6,13.0) -- (174.8,13.0);
+\foreach \x in {167.6,170.7,173.8} \fill[nei!85] (\x,13.0) rectangle ++(0.9,1.7);
+\node[S] at (170.6,8.4) {$t_0$, $P$, $J$ once,\\a mark per job};
+\draw[yflow] (165.0,15.4) -- (159.6,15.4);
+\draw[yflow, draw=nei] (178.6,49.1) |- (176.4,15.4);
+\node[S, text=nei!80!black, rotate=90, anchor=north] at (179.3,32.5) {shared memory};
+\end{tikzpicture}
+\end{document}

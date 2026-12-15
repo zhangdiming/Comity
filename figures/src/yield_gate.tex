@@ -1,0 +1,73 @@
+\documentclass[tikz,border=1pt]{standalone}
+\usepackage{times}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,patterns.meta,calc}
+\definecolor{ink}{HTML}{1B1B1A}\definecolor{ink2}{HTML}{52514E}\definecolor{muted}{HTML}{8C8B87}
+\definecolor{line}{HTML}{B9B7AE}
+\definecolor{svc}{HTML}{2A78D6}\definecolor{nei}{HTML}{EB6834}
+\newcommand{\pole}[2]{\begin{scope}[shift={(#1,#2)}]
+  \fill[ink2, rounded corners=0.2pt] (-0.75,0) rectangle (0.75,0.35);
+  \begin{scope}\clip[rounded corners=0.4pt] (-0.5,0.35) rectangle (0.5,3.6);
+    \foreach \k/\c in {0/svc,1/white,2/svc,3/white,4/svc} \fill[\c] (-0.5,0.35+\k*0.65) rectangle ++(1.0,0.65);
+  \end{scope}
+  \draw[svc!80!black, line width=0.4pt, rounded corners=0.4pt] (-0.5,0.35) rectangle (0.5,3.6);
+  \fill[ink2] (0,3.6) circle (0.38);
+\end{scope}}
+\newcommand{\dial}[3]{\begin{scope}[shift={(#1,#2)}]
+  \draw[ink2, fill=white, line width=0.45pt] (0,0) circle (1.5);
+  \foreach \a in {40,0,-40} \draw[muted, line width=0.45pt] (\a:1.75) -- (\a:2.25);
+  \draw[svc!85!black, line width=0.8pt] (0,0) -- (#3:1.2);
+  \fill[ink2] (0,0) circle (0.35);
+\end{scope}}
+\begin{document}
+\footnotesize
+\begin{tikzpicture}[x=2.65mm, y=1mm, line cap=round,
+  job/.style={fill=nei, draw=none},
+  guard/.style={fill=nei!16, draw=nei!60, line width=0.3pt},
+  work/.style={fill=svc, draw=none},
+  pred/.style={draw=svc, dashed, line width=0.6pt, dash pattern=on 1.4pt off 0.9pt},
+  ovl/.style={pattern={Lines[angle=45, distance=1.1pt, line width=0.45pt]}, pattern color=white},
+  wait/.style={-{Stealth[length=1.3mm,width=1.1mm]}, line width=0.6pt, draw=svc!80!black},
+  lab/.style={font=\footnotesize, text=ink, anchor=east, align=right}]
+  \foreach \y in {21,12,3} \draw[line width=0.3pt, draw=muted!50] (-0.6,\y) -- (22.6,\y);
+  \begin{scope}[x=1mm]
+    \node[lab] at (-2.4,21) {Neighbour};
+    \draw[muted, line width=0.4pt] (-22.95,19.9) -- (-16.4,19.9);
+    \foreach \x in {-22.15,-19.55,-16.95} \fill[nei!85] (\x-0.45,19.9) rectangle (\x+0.45,22.3);
+    \node[lab] at (-2.4,12) {Predictive\\gate};
+    \pole{-22.2}{10.2}\dial{-18.6}{12.0}{40}
+    \node[lab] at (-2.4,3) {Reactive\\gate};
+    \pole{-22.2}{1.2}\dial{-18.6}{3.0}{0}
+    \draw[nei!80!black, fill=white, line width=0.45pt] (-9.4,24.0) -- (-9.4,29.6) -- (-3.9,29.6) -- (-2.6,28.3) -- (-2.6,24.0) -- cycle;
+    \draw[nei!80!black, fill=nei!15, line width=0.45pt] (-3.9,29.6) -- (-3.9,28.3) -- (-2.6,28.3);
+    \draw[line, line width=0.7pt] (-8.4,28.2) -- (-5.0,28.2) (-8.4,27.0) -- (-4.0,27.0);
+    \draw[muted, line width=0.35pt] (-8.6,25.0) -- (-3.4,25.0);
+    \foreach \x in {-8.0,-6.0,-4.0} \fill[nei!85] (\x,25.0) rectangle ++(0.6,1.1);
+  \end{scope}
+  \draw[nei!80!black, line width=0.4pt, dash pattern=on 0.6pt off 0.9pt] (-0.95,26.8) -- (20,26.8);
+  \foreach \r in {0,10,20} {
+    \fill[guard] (\r-0.5,19) rectangle (\r+2.5,23);
+    \fill[job] (\r,19.6) rectangle (\r+2,22.4);
+    \draw[-{Stealth[length=1.1mm,width=0.9mm]}, line width=0.5pt, draw=ink] (\r,26.8) -- (\r,23.3);}
+  \node[anchor=south, font=\scriptsize, inner sep=1pt] at (0,27.0) {$t_0$};
+  \node[anchor=south, font=\scriptsize, inner sep=1pt] at (10,27.0) {$t_0{+}P$};
+  \node[anchor=south, font=\scriptsize, inner sep=1pt] at (20,27.0) {$t_0{+}2P$};
+  \draw[{Stealth[length=0.9mm,width=0.8mm]}-{Stealth[length=0.9mm,width=0.8mm]}, line width=0.35pt, draw=ink2] (0,24.2) -- node[above=-1.2pt, font=\scriptsize, text=ink2] {$J$} (2,24.2);
+  \node[anchor=west, font=\scriptsize, text=ink2, align=left] at (2.8,21) {job (window),\\guard 0.5 ms};
+  \draw[line width=0.4pt, draw=ink2, dash pattern=on 0.8pt off 0.8pt] (7.5,-1.2) -- (7.5,16.2);
+  \draw[pred] (7.5,13.9) rectangle (11.5,16.6);
+  \node[anchor=east, font=\scriptsize, text=svc!80!black] at (7.3,15.25) {predicted $[s,\,s{+}G]$};
+  \draw[wait] (7.5,11.2) -- node[below=-0.6pt, font=\scriptsize, text=svc!80!black] {wait} (12.5,11.2);
+  \fill[work] (12.5,10.2) rectangle (16.5,13.8);
+  \node[font=\scriptsize, text=white] at (14.5,12) {GPU work};
+  \draw[line width=0.6pt, draw=ink] (19.2,9) -- (19.2,15);
+  \node[anchor=west, font=\scriptsize, text=ink2, align=left] at (19.4,12) {deadline\\$-$ margin};
+  \fill[work] (7.5,1.2) rectangle (11.5,4.8);
+  \fill[nei!90!black] (10,1.2) rectangle (11.5,4.8); \fill[ovl] (10,1.2) rectangle (11.5,4.8);
+  \node[font=\scriptsize, text=white] at (8.75,3) {GPU};
+  \node[anchor=west, font=\scriptsize, text=nei!75!black, align=left] at (12,3) {overlaps the job:\\both time-sliced};
+  \draw[-{Stealth[length=1.2mm,width=1mm]}, line width=0.5pt, draw=ink] (-0.6,-1.2) -- (23,-1.2) node[right, font=\scriptsize] {ms};
+  \foreach \t in {0,5,10,15,20} {\draw[line width=0.5pt] (\t,-1.2) -- ++(0,-0.9) node[below, font=\scriptsize] {\t};}
+  \node[below, font=\scriptsize, text=ink2] at (7.5,-1.3) {gate};
+\end{tikzpicture}
+\end{document}
